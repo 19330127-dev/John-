@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlas Odontológico Interactivo</title>
+
+<style>
+:root{
+--bg:#0f172a;
+--panel:#1e293b;
+--card:#334155;
+--text:#f8fafc;
+--accent:#14b8a6;
+--border:#475569;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI;}
+
+body{
+display:flex;
+height:100vh;
+background:var(--bg);
+color:var(--text);
+overflow:hidden;
+}
+
+aside{
+width:300px;
+background:#020617;
+border-right:1px solid var(--border);
+display:flex;
+flex-direction:column;
+}
+
+.logo{
+padding:20px;
+text-align:center;
+color:var(--accent);
+font-size:20px;
+font-weight:bold;
+border-bottom:1px solid var(--border);
+}
+
+.search{padding:10px;}
+.search input{
+width:100%;
+padding:10px;
+border:none;
+border-radius:8px;
+background:var(--panel);
+color:white;
+}
+
+.menu{overflow:auto;flex:1;}
+.menu button{
+width:100%;
+padding:12px;
+background:none;
+border:none;
+color:white;
+text-align:left;
+cursor:pointer;
+border-bottom:1px solid #1e293b;
+}
+.menu button:hover{background:var(--panel);}
+
+main{
+flex:1;
+overflow:auto;
+padding:20px;
+}
+
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:15px;
+}
+
+.toggle{
+background:var(--accent);
+border:none;
+padding:8px 12px;
+border-radius:8px;
+cursor:pointer;
+}
+
+.card{
+background:var(--panel);
+padding:15px;
+border-radius:10px;
+margin-bottom:15px;
+}
+
+.accordion{
+background:var(--card);
+padding:10px;
+margin-top:8px;
+border-radius:6px;
+cursor:pointer;
+}
+
+.accordion-content{
+display:none;
+padding:10px;
+background:#0f172a;
+}
+
+.tabs{
+display:flex;
+gap:10px;
+margin-bottom:15px;
+flex-wrap:wrap;
+}
+
+.tab{
+background:var(--panel);
+padding:8px 12px;
+border-radius:8px;
+cursor:pointer;
+}
+
+.tab.active{background:var(--accent);color:black;}
+
+.compare-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+}
+
+.select{
+width:100%;
+padding:8px;
+background:var(--card);
+color:white;
+border:none;
+border-radius:6px;
+}
+
+.flashcard{
+height:150px;
+display:flex;
+align-items:center;
+justify-content:center;
+cursor:pointer;
+background:var(--card);
+border-radius:8px;
+}
+
+.quiz-option{
+padding:8px;
+background:var(--card);
+margin:5px 0;
+border-radius:6px;
+cursor:pointer;
+}
+
+.light{
+--bg:#f8fafc;
+--panel:#e2e8f0;
+--card:#cbd5e1;
+--text:#0f172a;
+--border:#94a3b8;
+}
+</style>
+</head>
+
+<body>
+
+<aside>
+<div class="logo">🦷 ATLAS ODONTOLÓGICO</div>
+
+<div class="search">
+<input id="searchInput" onkeyup="searchBone()" placeholder="Buscar hueso...">
+</div>
+
+<div class="menu" id="menu">
+
+<button onclick="showBone('mandibula')">Mandíbula</button>
+<button onclick="showBone('maxilar')">Maxilar</button>
+<button onclick="showBone('temporal')">Temporal</button>
+<button onclick="showBone('frontal')">Frontal</button>
+<button onclick="showBone('parietal')">Parietal</button>
+<button onclick="showBone('occipital')">Occipital</button>
+<button onclick="showBone('esfenoides')">Esfenoides</button>
+<button onclick="showBone('etmoides')">Etmoides</button>
+
+</div>
+</aside>
+
+<main>
+
+<div class="header">
+<h2 id="title">Atlas interactivo</h2>
+<button class="toggle" onclick="document.body.classList.toggle('light')">Modo</button>
+</div>
+
+<div class="tabs">
+<div class="tab" onclick="study('compare')">Comparar</div>
+<div class="tab" onclick="study('syn')">Sinóptico</div>
+<div class="tab" onclick="study('review')">Repaso</div>
+</div>
+
+<div class="card">
+<h3>Información</h3>
+<div id="content">Selecciona un hueso</div>
+</div>
+
+<div class="card">
+<h3>Estudio</h3>
+<div id="study"></div>
+</div>
+
+<div class="card">
+<h3>Flashcard</h3>
+<div class="flashcard" onclick="flip()">
+¿Qué nervio pasa por el foramen mandibular?
+</div>
+</div>
+
+<div class="card">
+<h3>Quiz</h3>
+<div class="quiz-option" onclick="quiz(true)">N. alveolar inferior</div>
+<div class="quiz-option" onclick="quiz(false)">N. óptico</div>
+<div class="quiz-option" onclick="quiz(false)">N. facial</div>
+<div id="result"></div>
+</div>
+
+</main>
+
+<script>
+
+const bones={
+
+mandibula:{
+desc:"Hueso móvil del cráneo.",
+partes:["Cuerpo","Rama","Cóndilo","Coronoides"],
+art:["ATM"],
+nervios:["N. alveolar inferior"],
+clinica:["Anestesia dental","Terceros molares"]
+},
+
+maxilar:{
+desc:"Soporte dientes superiores.",
+partes:["Seno maxilar","Apófisis alveolar"],
+art:["Frontal","Cigomático"],
+nervios:["Infraorbitario"],
+clinica:["Implantes","Sinus lift"]
+},
+
+temporal:{
+desc:"Forma ATM y oído.",
+partes:["Escamosa","Petrosa"],
+art:["Mandíbula"],
+nervios:["VII VIII"],
+clinica:["ATM"]
+},
+
+frontal:{desc:"Frente",partes:["Escama"],art:[],nervios:[],clinica:[]},
+parietal:{desc:"Bóveda",partes:[],art:[],nervios:[],clinica:[]},
+occipital:{desc:"Posterior",partes:[],art:[],nervios:[],clinica:[]},
+esfenoides:{desc:"Base cráneo",partes:[],art:[],nervios:[],clinica:[]},
+etmoides:{desc:"Olfatorio",partes:[],art:[],nervios:[],clinica:[]}
+
+};
+
+function showBone(b){
+
+let x=bones[b];
+
+document.getElementById("title").innerText=b.toUpperCase();
+
+document.getElementById("content")=
+
+`<p>${x.desc}</p>
+
+<div class="accordion" onclick="acc(this)">Partes</div>
+<div class="accordion-content">${x.partes?.join("<br>")}</div>
+
+<div class="accordion" onclick="acc(this)">Articulaciones</div>
+<div class="accordion-content">${x.art?.join("<br>")}</div>
+
+<div class="accordion" onclick="acc(this)">Clínica</div>
+<div class="accordion-content">${x.clinica?.join("<br>")}</div>
+`;
+
+}
+
+function acc(e){
+let c=e.nextElementSibling;
+c.style.display=c.style.display==="block"?"none":"block";
+}
+
+function searchBone(){
+let v=document.getElementById("searchInput").value.toLowerCase();
+document.querySelectorAll(".menu button").forEach(b=>{
+b.style.display=b.innerText.toLowerCase().includes(v)?"block":"none";
+});
+}
+
+function study(t){
+let s=document.getElementById("study");
+
+if(t=="compare"){
+s.innerHTML="Comparador anatómico activo";
+}
+
+if(t=="syn"){
+s.innerHTML="Frontal, Maxilar, Mandíbula...";
+}
+
+if(t=="review"){
+s.innerHTML="Repaso rápido activo";
+}
+}
+
+function flip(){
+alert("Nervio alveolar inferior");
+}
+
+function quiz(c){
+document.getElementById("result").innerHTML=
+c?"✔ Correcto":"✘ Incorrecto";
+}
+
+</script>
+
+</body>
+</html>
